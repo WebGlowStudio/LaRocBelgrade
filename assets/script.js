@@ -133,4 +133,117 @@
     b.addEventListener('click', () => setFloor(b));
     b.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const n = flBtns[(i + 1) % flBtns.length]; setFloor(n); n.focus(); } });
   });
+
+  // mikrofon + kviz "Nastavi stih"
+  const QS = [
+    { song: 'Zdravko Čolić · „Ti si mi u krvi“', q: '„Pogledom me miluješ…“', opts: ['kao da me zaboravljaš', 'k’o da me dodiruješ', 'i pesma se ne završava'], a: 1 },
+    { song: 'Bajaga i Instruktori · „Moji drugovi“', q: '„Moji su drugovi biseri rasuti…“', opts: ['po celom svetu', 'po starom kraju', 'na morskoj obali'], a: 0 },
+    { song: 'Queen · „Bohemian Rhapsody“', q: '„Is this the real life?…“', opts: ['Is this just a dream?', 'Or is it only me?', 'Is this just fantasy?'], a: 2 },
+    { song: 'Halid Bešlić · „Miljacka“', q: '„Ko bi rek’o čuda da se dese…“', opts: ['pa Dunav mostove odnese', 'pa Miljacka mostove odnese', 'pa kiša ulice odnese'], a: 1 },
+    { song: 'ABBA · „Dancing Queen“', q: '„You can dance, you can jive…“', opts: ['having the time of your life', 'dancing through the night', 'under the city lights'], a: 0 }
+  ];
+  const zone = document.getElementById('micZone');
+  const micBtn = document.getElementById('micBtn');
+  const micLabel = document.getElementById('micLabel');
+  const intro = document.getElementById('quizIntro');
+  const play = document.getElementById('quizPlay');
+  const result = document.getElementById('quizResult');
+  const countEl = document.getElementById('quizCount');
+  const dots = [...document.querySelectorAll('#quizDots i')];
+  const songEl = document.getElementById('quizSong');
+  const qEl = document.getElementById('quizQ');
+  const optsEl = document.getElementById('quizOpts');
+  const fb = document.getElementById('quizFeedback');
+  const nextBtn = document.getElementById('quizNext');
+  const LETTERS = ['A', 'B', 'C'];
+  let qi = 0, score = 0, answered = false;
+
+  function lightMic(on) {
+    zone.dataset.state = on ? 'live' : 'idle';
+    micLabel.textContent = on ? 'Mikrofon je uključen, nastavite stih!' : 'Kliknite mikrofon i započnite kviz';
+  }
+  function showQuestion() {
+    const q = QS[qi];
+    answered = false;
+    countEl.textContent = 'Pitanje ' + (qi + 1) + ' od ' + QS.length;
+    dots.forEach((d, i) => { d.classList.toggle('done', i < qi); d.classList.toggle('now', i === qi); });
+    songEl.textContent = q.song;
+    qEl.textContent = '';
+    const parts = q.q.split('…');
+    qEl.append(document.createTextNode(parts[0]));
+    const dotsSpan = document.createElement('span');
+    dotsSpan.textContent = '…';
+    qEl.append(dotsSpan, document.createTextNode(parts[1] || ''));
+    optsEl.innerHTML = '';
+    q.opts.forEach((o, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'quiz-opt';
+      b.dataset.i = String(i);
+      const l = document.createElement('span');
+      l.className = 'quiz-letter';
+      l.setAttribute('aria-hidden', 'true');
+      l.textContent = LETTERS[i];
+      const t = document.createElement('span');
+      t.textContent = o;
+      b.append(l, t);
+      b.addEventListener('click', () => answer(i));
+      optsEl.append(b);
+    });
+    fb.textContent = '';
+    fb.className = 'quiz-feedback';
+    nextBtn.hidden = true;
+  }
+  function answer(i) {
+    if (answered) return;
+    answered = true;
+    const q = QS[qi];
+    const btns = [...optsEl.children];
+    btns.forEach((b, k) => {
+      b.disabled = true;
+      if (k === q.a) b.classList.add('correct');
+      else if (k === i) b.classList.add('wrong');
+      else b.classList.add('dim');
+    });
+    if (i === q.a) { score++; fb.textContent = 'Tačno! Nastavak je pogođen.'; fb.classList.add('ok'); }
+    else { fb.textContent = 'Netačno. Tačan nastavak: „' + q.opts[q.a] + '“'; fb.classList.add('bad'); }
+    nextBtn.textContent = qi === QS.length - 1 ? 'Pogledaj rezultat' : 'Sledeće pitanje';
+    nextBtn.hidden = false;
+  }
+  function showResult() {
+    play.hidden = true;
+    result.hidden = false;
+    document.getElementById('quizScore').innerHTML = score + '<span>/' + QS.length + '</span>';
+    const t = document.getElementById('quizResultTitle');
+    const m = document.getElementById('quizResultMsg');
+    if (score === 5) { t.textContent = 'Savršeno! Vi ste zvezda subotnje večeri.'; m.textContent = 'Svih pet stihova ste nastavili bez greške. Zaslužili ste sto blizu bine u LaRoc-u.'; }
+    else if (score >= 3) { t.textContent = 'Odlično! Hitove dobro poznajete.'; m.textContent = 'Još malo pa svih pet. Dođite u subotu na muziku uživo i otpevajte ostale stihove.'; }
+    else { t.textContent = 'Dobar početak!'; m.textContent = 'Stihovi se najbolje uče uživo. Subotom u LaRoc-u svira se do 01:00, pa dođite da uvežbate.'; }
+    micLabel.textContent = 'Kviz je završen. Hvala što ste pevali sa nama!';
+  }
+  function startQuiz() {
+    qi = 0; score = 0;
+    lightMic(true);
+    intro.hidden = true;
+    result.hidden = true;
+    play.hidden = false;
+    showQuestion();
+  }
+  function tapMic() {
+    zone.classList.remove('tap');
+    void zone.offsetWidth;
+    zone.classList.add('tap');
+    if (intro.hidden === false) { startQuiz(); optsEl.querySelector('button')?.focus({ preventScroll: true }); return; }
+    lightMic(zone.dataset.state !== 'live');
+    if (zone.dataset.state !== 'live') micLabel.textContent = 'Mikrofon je isključen. Kliknite ga ponovo.';
+    else if (!result.hidden) micLabel.textContent = 'Kviz je završen. Hvala što ste pevali sa nama!';
+  }
+  micBtn.addEventListener('click', tapMic);
+  document.getElementById('quizStart').addEventListener('click', () => { startQuiz(); });
+  nextBtn.addEventListener('click', () => {
+    if (!answered) return;
+    if (qi < QS.length - 1) { qi++; showQuestion(); optsEl.querySelector('button')?.focus({ preventScroll: true }); }
+    else showResult();
+  });
+  document.getElementById('quizAgain').addEventListener('click', () => { startQuiz(); optsEl.querySelector('button')?.focus({ preventScroll: true }); });
 })();
