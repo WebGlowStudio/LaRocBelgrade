@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="sr">
 <head>
+<!-- laroc-sing-playback-v1 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -117,7 +118,7 @@
         <h2>Nastavi stih</h2>
         <div class="mic-stage">
           <div class="eq eq-l" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-          <button type="button" class="mic-btn" id="micBtn" aria-label="Kliknite mikrofon i započnite kviz Nastavi stih" aria-controls="quiz">
+          <button type="button" class="mic-btn" id="micBtn" aria-label="Kliknite mikrofon: započnite kviz ili otpevajte nastavak stiha" aria-controls="quiz">
             <span class="ring ring-1" aria-hidden="true"></span>
             <span class="ring ring-2" aria-hidden="true"></span>
             <svg class="mic-svg" viewBox="0 0 200 400" aria-hidden="true" focusable="false">
@@ -159,7 +160,7 @@
         <div class="quiz-intro" id="quizIntro">
           <p class="quiz-count">Mini kviz · 5 pitanja</p>
           <h3>Koliko poznajete hitove za subotu u LaRoc-u?</h3>
-          <p class="quiz-lead">Domaći i svetski hitovi koje svi pevamo uglas. Kliknite starinski mikrofon, pročitajte početak stiha i izaberite tačan nastavak.</p>
+          <p class="quiz-lead">Domaći i svetski hitovi koje svi pevamo uglas. Kliknite starinski mikrofon, poslušajte melodiju i otpevajte nastavak stiha u mikrofon, ili izaberite nastavak bez pevanja.</p>
           <button type="button" class="btn btn-gold" id="quizStart">Započni kviz</button>
         </div>
 
@@ -170,7 +171,38 @@
           </div>
           <p class="quiz-song" id="quizSong"></p>
           <p class="quiz-q" id="quizQ"></p>
-          <div class="quiz-opts" id="quizOpts" role="group" aria-labelledby="quizQ"></div>
+          <div class="mel-row">
+            <button type="button" class="mini-btn" id="melBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="6.6" cy="17.6" r="2.4" fill="currentColor"/><circle cx="16.6" cy="15.6" r="2.4" fill="currentColor"/></svg><span>Pusti melodiju</span></button>
+            <span class="mel-status" id="melStatus" aria-live="polite"></span>
+          </div>
+          <div class="sing-box" id="singBox">
+            <button type="button" class="btn btn-gold sing-btn" id="singBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Otpevaj nastavak</button>
+            <div class="rec-live" id="recLive" hidden>
+              <span class="rec-dot" aria-hidden="true"></span>
+              <p class="rec-status" role="status">Snimanje... Otpevajte nastavak!</p>
+              <span class="rec-timer" id="recTimer" aria-hidden="true">0:00</span>
+              <button type="button" class="mini-btn" id="stopBtn">Zaustavi snimanje</button>
+            </div>
+            <div class="rec-done" id="recDone" hidden>
+              <div class="rec-actions">
+                <button type="button" class="mini-btn" id="listenBtn">Preslušaj svoj snimak</button>
+                <button type="button" class="mini-btn" id="reRecBtn">Snimi ponovo</button>
+                <button type="button" class="mini-btn mini-gold" id="revealBtn">Prikaži tačan stih</button>
+              </div>
+              <audio id="recAudio" class="rec-audio" controls preload="metadata" hidden></audio>
+              <p class="lyric-reveal" id="lyricReveal" hidden aria-live="polite"></p>
+              <div class="self-check" id="selfCheck" hidden>
+                <p class="self-q">Da li ste otpevali tačan nastavak?</p>
+                <div class="rec-actions">
+                  <button type="button" class="mini-btn mini-gold" id="selfOk">Otpevao/la sam tačno!</button>
+                  <button type="button" class="mini-btn" id="selfNext">Sledeća pesma</button>
+                </div>
+              </div>
+            </div>
+            <p class="mic-msg" id="micMsg" role="status" hidden></p>
+          </div>
+          <p class="abc-label" id="abcLabel">Ili izaberite nastavak bez pevanja</p>
+          <div class="quiz-opts" id="quizOpts" role="group" aria-labelledby="abcLabel"></div>
           <div class="quiz-foot">
             <p class="quiz-feedback" id="quizFeedback" aria-live="polite"></p>
             <button type="button" class="btn btn-gold" id="quizNext" hidden>Sledeće pitanje</button>
